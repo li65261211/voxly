@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import { getSupabase, isSupabaseConfigured, type StyleDNA } from '@/lib/supabase'
 
 const TONES = [
-  { id: 'my_voice', label: '✨ My Voice' },
-  { id: 'professional', label: 'Professional' },
-  { id: 'casual', label: 'Casual' },
-  { id: 'academic', label: 'Academic' },
-  { id: 'persuasive', label: 'Persuasive' },
-  { id: 'concise', label: 'Concise' },
+  { id: 'my_voice', label: '✨ 我的声音' },
+  { id: 'professional', label: '专业' },
+  { id: 'casual', label: '口语' },
+  { id: 'academic', label: '学术' },
+  { id: 'persuasive', label: '说服' },
+  { id: 'concise', label: '简洁' },
 ] as const
 
 type ToneId = (typeof TONES)[number]['id']
@@ -91,7 +91,7 @@ export default function ToolClient() {
         .gte('created_at', since)
       setDailyUsed(count ?? 0)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load session')
+      setError(err instanceof Error ? err.message : '加载会话失败')
     } finally {
       setIsLoading(false)
     }
@@ -104,7 +104,7 @@ export default function ToolClient() {
         options: { redirectTo: `${window.location.origin}/tool` },
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed')
+      setError(err instanceof Error ? err.message : '登录失败')
     }
   }
 
@@ -135,7 +135,7 @@ export default function ToolClient() {
         if (res.status === 429 && typeof data.trialLeft === 'number') {
           setTrialLeft(data.trialLeft)
         }
-        throw new Error(data.error || 'Rewrite failed')
+        throw new Error(data.error || '改写失败')
       }
       setOutput(data.result)
       if (data.anonymous && typeof data.trialLeft === 'number') {
@@ -144,7 +144,7 @@ export default function ToolClient() {
         setDailyUsed((n) => n + 1)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Rewrite failed')
+      setError(err instanceof Error ? err.message : '改写失败')
     } finally {
       setIsRewriting(false)
     }
@@ -157,7 +157,7 @@ export default function ToolClient() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setError('Copy failed — please select the text manually.')
+      setError('复制失败，请手动选中文字复制。')
     }
   }
 
@@ -177,56 +177,54 @@ export default function ToolClient() {
                   {isPro ? (
                     <span style={{ color: '#828fff', fontWeight: 600 }}>Pro</span>
                   ) : (
-                    `${freeLeft}/${DAILY_FREE_LIMIT} free left`
+                    `今日免费剩余 ${freeLeft}/${DAILY_FREE_LIMIT} 次`
                   )}
                 </span>
                 <a href="/dashboard" style={ghostLink}>
-                  Dashboard
+                  控制台
                 </a>
               </>
             ) : (
               <>
                 <span style={{ fontSize: 12, color: '#8a8f98' }}>
                   {trialLeft === null
-                    ? 'Free trial'
-                    : `${trialLeft}/${TRIAL_LIMIT} trial left`}
+                    ? '免费试用'
+                    : `今日剩余 ${trialLeft}/${TRIAL_LIMIT} 次`}
                 </span>
                 <button style={signInBtn} onClick={signIn}>
-                  Sign in
+                  登录
                 </button>
               </>
             )}
           </div>
         </header>
 
-        <h1 style={h1}>Rewrite it in your voice</h1>
+        <h1 style={h1}>用你自己的声音改写</h1>
         <p style={sub}>
-          Paste any text, pick a tone, get a sharper version in seconds — no
-          install, no extension.
+          粘贴任意文字，选个语气，几秒就能得到更出色的版本——不用安装，不用装扩展。
         </p>
 
         {isLoading ? (
-          <p style={muted}>Loading…</p>
+          <p style={muted}>加载中…</p>
         ) : !configured ? (
           <p style={muted}>
-            Supabase isn&apos;t configured. Set{' '}
-            <code style={code}>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-            <code style={code}>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{' '}
-            <code style={code}>.env.local</code>.
+            Supabase 尚未配置。请在 <code style={code}>.env.local</code> 里设置{' '}
+            <code style={code}>NEXT_PUBLIC_SUPABASE_URL</code> 和{' '}
+            <code style={code}>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>。
           </p>
         ) : (
           <>
             {!email && (
               <div style={hintBanner}>
-                🎁 You&apos;re on the free trial —{' '}
+                🎁 你正在使用免费试用——今天还剩{' '}
                 {trialLeft === null ? (
-                  'a few'
+                  '几次'
                 ) : trialLeft > 0 ? (
                   <strong>{trialLeft}</strong>
                 ) : (
                   '0'
                 )}{' '}
-                of {TRIAL_LIMIT} rewrites left today.{' '}
+                / {TRIAL_LIMIT} 次改写。{' '}
                 <button
                   onClick={signIn}
                   style={{
@@ -240,25 +238,24 @@ export default function ToolClient() {
                     textDecoration: 'underline',
                   }}
                 >
-                  Sign in with Google
+                  使用 Google 登录
                 </button>{' '}
-                for {DAILY_FREE_LIMIT} free rewrites every day + your own
-                voice profile.
+                后每天可免费改写 {DAILY_FREE_LIMIT} 次，还能拥有自己的声音档案。
               </div>
             )}
             {email && !styleProfile && (
               <div style={hintBanner}>
-                ✨ Want rewrites that sound like <em>you</em>?{' '}
+                ✨ 想让改写听起来像<em>你自己</em>写的？去{' '}
                 <a href="/dashboard" style={inlineLink}>
-                  Train your voice
+                  控制台训练你的声音
                 </a>{' '}
-                on the dashboard — it takes 2 minutes.
+                ，只要 2 分钟。
               </div>
             )}
 
             <div style={card}>
               <div style={labelRow}>
-                <span style={cardLabel}>Your text</span>
+                <span style={cardLabel}>你的文字</span>
                 <span style={{ fontSize: 11, color: '#62666d' }}>
                   {input.length}/{MAX_INPUT_CHARS}
                 </span>
@@ -269,11 +266,11 @@ export default function ToolClient() {
                 value={input}
                 maxLength={MAX_INPUT_CHARS}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Paste an email, a post, a paragraph — anything you want rewritten…"
+                placeholder="粘贴邮件、帖子、段落——任何你想改写的文字…"
               />
 
               <div style={{ ...labelRow, marginTop: 18 }}>
-                <span style={cardLabel}>Tone</span>
+                <span style={cardLabel}>语气</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {TONES.map((t) => {
@@ -288,8 +285,8 @@ export default function ToolClient() {
                       title={
                         disabled
                           ? !email
-                            ? 'Sign in and train your voice first'
-                            : 'Train your voice on the dashboard first'
+                            ? '请先登录并训练你的声音'
+                            : '请先在控制台训练你的声音'
                           : undefined
                       }
                       style={{
@@ -316,7 +313,7 @@ export default function ToolClient() {
                 disabled={!input.trim() || isRewriting}
                 onClick={handleRewrite}
               >
-                {isRewriting ? 'Rewriting…' : 'Rewrite'}
+                {isRewriting ? '改写中…' : '改写'}
               </button>
               {error && <p style={errorText}>{error}</p>}
             </div>
@@ -325,10 +322,10 @@ export default function ToolClient() {
               <div style={{ ...card, marginTop: 16, borderColor: 'rgba(94,106,210,0.35)' }}>
                 <div style={labelRow}>
                   <span style={{ ...cardLabel, color: '#828fff' }}>
-                    Rewritten
+                    改写结果
                   </span>
                   <button style={copyBtn} onClick={handleCopy}>
-                    {copied ? '✓ Copied' : 'Copy'}
+                    {copied ? '✓ 已复制' : '复制'}
                   </button>
                 </div>
                 <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>

@@ -162,20 +162,20 @@ async function callGemini(
 
     if (!rewritten) {
       console.error('Gemini returned an empty completion')
-      return { error: 'Rewrite failed upstream' }
+      return { error: '上游改写失败' }
     }
 
     return { rewritten, tokens: data.usage?.total_tokens ?? 0 }
   }
 
-  return { error: 'Rewrite failed upstream' }
+  return { error: '上游改写失败' }
 }
 
 /** Quota info for the tool page. Anonymous callers get their trial balance. */
 export async function GET(request: NextRequest) {
   const env = getEnv()
   if (!env) {
-    return NextResponse.json({ error: 'Server not configured' }, { status: 500 })
+    return NextResponse.json({ error: '服务器未配置' }, { status: 500 })
   }
 
   const authHeader = request.headers.get('authorization')
@@ -194,7 +194,7 @@ export async function GET(request: NextRequest) {
   const supabase = createClient(env.supabaseUrl, env.serviceRoleKey)
   const used = await getAnonUsed(supabase, hashIp(getClientIp(request)))
   if (used === null) {
-    return NextResponse.json({ error: 'Usage check failed' }, { status: 500 })
+    return NextResponse.json({ error: '用量查询失败' }, { status: 500 })
   }
   return NextResponse.json({
     loggedIn: false,
@@ -206,7 +206,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const env = getEnv()
   if (!env) {
-    return NextResponse.json({ error: 'Server not configured' }, { status: 500 })
+    return NextResponse.json({ error: '服务器未配置' }, { status: 500 })
   }
   const { supabaseUrl, serviceRoleKey, geminiKey } = env
 
@@ -214,23 +214,23 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    return NextResponse.json({ error: '请求内容不是有效的 JSON' }, { status: 400 })
   }
 
   const { text, tone } = body
 
   if (typeof text !== 'string' || text.trim().length === 0) {
-    return NextResponse.json({ error: 'Missing required field: text' }, { status: 400 })
+    return NextResponse.json({ error: '缺少必填字段：text' }, { status: 400 })
   }
   if (text.length > MAX_CHARS) {
     return NextResponse.json(
-      { error: `Text too long (max ${MAX_CHARS} characters)` },
+      { error: `文字过长（最多 ${MAX_CHARS} 字）` },
       { status: 413 }
     )
   }
   if (typeof tone !== 'string' || !TONES.includes(tone as Tone)) {
     return NextResponse.json(
-      { error: `Invalid tone. Must be one of: ${TONES.join(', ')}` },
+      { error: `语气无效，可选值：${TONES.join('、')}` },
       { status: 400 }
     )
   }
@@ -262,7 +262,7 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (profileError || !profile) {
-    return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
+    return NextResponse.json({ error: '未找到用户档案' }, { status: 404 })
   }
 
   const isPro = Boolean(profile.is_pro)
@@ -272,7 +272,7 @@ export async function POST(request: NextRequest) {
   if (tone === 'my_voice') {
     if (!styleDna || !styleDna.prompt_instruction) {
       return NextResponse.json(
-        { error: 'No voice profile found. Please train your voice first in the Dashboard.' },
+        { error: '未找到声音档案，请先在控制台训练你的声音。' },
         { status: 400 }
       )
     }
@@ -283,13 +283,13 @@ export async function POST(request: NextRequest) {
   if (!isPro) {
     const freeWindowFull = await isFreeWindowFull(supabase, user.id)
     if (freeWindowFull === null) {
-      return NextResponse.json({ error: 'Usage check failed' }, { status: 500 })
+      return NextResponse.json({ error: '用量查询失败' }, { status: 500 })
     }
 
     if (freeWindowFull) {
       if (credits <= 0) {
         return NextResponse.json(
-          { error: 'Daily free limit reached. Upgrade to Pro for unlimited rewrites.' },
+          { error: '今日免费次数已用完，升级 Pro 可无限改写。' },
           { status: 402 }
         )
       }
@@ -303,10 +303,10 @@ export async function POST(request: NextRequest) {
 
       if (reserveError) {
         console.error('Credit reservation failed:', reserveError)
-        return NextResponse.json({ error: 'Credit reservation failed' }, { status: 500 })
+        return NextResponse.json({ error: '点数预扣失败' }, { status: 500 })
       }
       if (!reserved || reserved.length === 0) {
-        return NextResponse.json({ error: 'No credits remaining' }, { status: 402 })
+        return NextResponse.json({ error: '点数已用完' }, { status: 402 })
       }
       spentCredit = true
     }
@@ -315,7 +315,7 @@ export async function POST(request: NextRequest) {
   const { rewritten, tokens, error } = await callGemini(geminiKey, text, tone as Tone, styleDna)
   if (error || !rewritten) {
     if (spentCredit) await refundCredit(supabase, user.id, credits)
-    return NextResponse.json({ error: error ?? 'Rewrite failed upstream' }, { status: 502 })
+    return NextResponse.json({ error: error ?? '上游改写失败' }, { status: 502 })
   }
 
   await supabase.from('rewrites').insert({
@@ -338,7 +338,7 @@ async function handleAnonymousRewrite(
 ) {
   if (tone === 'my_voice') {
     return NextResponse.json(
-      { error: 'My Voice needs a trained voice profile. Sign in to train yours.' },
+      { error: '「我的声音」需要先训练声音档案，登录后去控制台训练。' },
       { status: 400 }
     )
   }
@@ -346,12 +346,12 @@ async function handleAnonymousRewrite(
   const ipHash = hashIp(getClientIp(request))
   const used = await getAnonUsed(supabase, ipHash)
   if (used === null) {
-    return NextResponse.json({ error: 'Usage check failed' }, { status: 500 })
+    return NextResponse.json({ error: '用量查询失败' }, { status: 500 })
   }
   if (used >= ANON_DAILY_LIMIT) {
     return NextResponse.json(
       {
-        error: `You've used all ${ANON_DAILY_LIMIT} free trial rewrites for today. Sign in with Google for ${DAILY_FREE_LIMIT} free rewrites every day.`,
+        error: `今日 ${ANON_DAILY_LIMIT} 次免费试用已用完，使用 Google 登录后每天可免费改写 ${DAILY_FREE_LIMIT} 次。`,
         trialLeft: 0,
         signupPrompt: true,
       },
@@ -361,7 +361,7 @@ async function handleAnonymousRewrite(
 
   const { rewritten, error } = await callGemini(geminiKey, text, tone, null)
   if (error || !rewritten) {
-    return NextResponse.json({ error: error ?? 'Rewrite failed upstream' }, { status: 502 })
+    return NextResponse.json({ error: error ?? '上游改写失败' }, { status: 502 })
   }
 
   const next = await bumpAnonUsed(supabase, ipHash)

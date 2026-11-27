@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Voxly — Your Voice, Not AI\'s Voice',
+  title: 'Voxly — 你的声音，不是 AI 的声音',
   description:
-    'Rewrite any text while preserving your unique voice. Works on Gmail, LinkedIn, Twitter, and more. Free 50 rewrites per day.',
+    '改写任意文字，同时保留你独特的写作风格。支持邮件、LinkedIn、Twitter 等场景，每天免费改写 50 次。',
 }
 
 export default function RootLayout({
@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="zh-CN">
       <body
         style={{
           margin: 0,

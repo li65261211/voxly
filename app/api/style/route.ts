@@ -17,12 +17,12 @@ export async function GET(request: NextRequest) {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !serviceRoleKey) {
-    return NextResponse.json({ error: 'Server not configured' }, { status: 500 })
+    return NextResponse.json({ error: '服务器未配置' }, { status: 500 })
   }
 
   const authHeader = request.headers.get('authorization')
   if (!authHeader) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: '未登录' }, { status: 401 })
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: '未登录' }, { status: 401 })
   }
 
   const { data: profile, error } = await supabase
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     .single()
 
   if (error || !profile) {
-    return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
+    return NextResponse.json({ error: '未找到用户档案' }, { status: 404 })
   }
 
   return NextResponse.json({ styleProfile: profile.style_profile ?? null })
@@ -55,12 +55,12 @@ export async function POST(request: NextRequest) {
   const geminiKey = process.env.GEMINI_API_KEY
 
   if (!supabaseUrl || !serviceRoleKey || !geminiKey) {
-    return NextResponse.json({ error: 'Server not configured' }, { status: 500 })
+    return NextResponse.json({ error: '服务器未配置' }, { status: 500 })
   }
 
   const authHeader = request.headers.get('authorization')
   if (!authHeader) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: '未登录' }, { status: 401 })
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -71,20 +71,20 @@ export async function POST(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: '未登录' }, { status: 401 })
   }
 
   let body: { samples?: unknown }
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    return NextResponse.json({ error: '请求内容不是有效的 JSON' }, { status: 400 })
   }
 
   const { samples } = body
   if (!Array.isArray(samples) || samples.length === 0) {
     return NextResponse.json(
-      { error: 'Please provide at least 1-3 writing samples' },
+      { error: '请提供 1-3 段写作样本' },
       { status: 400 }
     )
   }
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
   const totalLength = validSamples.reduce((acc, s) => acc + s.length, 0)
   if (validSamples.length < 1 || totalLength < 50) {
     return NextResponse.json(
-      { error: 'Writing samples are too short. Please provide at least 50 characters total.' },
+      { error: '写作样本太短，请提供总计至少 50 个字符。' },
       { status: 400 }
     )
   }
@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
   if (totalLength > MAX_SAMPLE_CHARS) {
     return NextResponse.json(
       {
-        error: `Writing samples are too long (${totalLength.toLocaleString()} characters, max ${MAX_SAMPLE_CHARS.toLocaleString()}). Please shorten them and try again.`,
+        error: `写作样本过长（共 ${totalLength.toLocaleString()} 字，最多 ${MAX_SAMPLE_CHARS.toLocaleString()} 字），请缩短后重试。`,
       },
       { status: 400 }
     )
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
   if (await isTrainingRateLimited(supabase, user.id)) {
     return NextResponse.json(
       {
-        error: `Style training limit reached (${MAX_TRAININGS_PER_DAY} per day). Please try again tomorrow.`,
+        error: `风格训练次数已达上限（每天 ${MAX_TRAININGS_PER_DAY} 次），请明天再试。`,
       },
       { status: 429 }
     )
@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
   const analysisPrompt = [
     `You are an elite linguistic profiler and writing style analyst.`,
     `Analyze the following writing samples from a real person. Your job is to extract their authentic "Style DNA" so that an AI rewriting assistant can faithfully replicate their natural voice, cadence, and tone without sounding like generic AI prose.`,
+    `The user writes in Chinese — return ALL string values in the JSON in Simplified Chinese.`,
     ``,
     `Writing Samples:`,
     ...validSamples.map((sample, idx) => `--- Sample ${idx + 1} ---\n${sample}`),
@@ -132,13 +133,13 @@ export async function POST(request: NextRequest) {
     `Return ONLY a valid JSON object (without markdown code blocks, backticks, or other text).`,
     `The JSON must match this exact structure:`,
     `{`,
-    `  "voice_name": "A concise, catchy title for this persona (e.g. 'Crisp & Direct Tech Strategist')",`,
+    `  "voice_name": "A concise, catchy title for this persona, in Chinese (e.g. '简洁直接的技术策略者')",`,
     `  "cadence": "Sentence length distribution, rhythmic flow, pacing, preference for short vs compound sentences",`,
     `  "formality": "Formality level, warmth, relationship to reader, emotional stance",`,
     `  "vocabulary_level": "Vocabulary complexity, colloquialisms, jargon usage, contractions",`,
     `  "signature_habits": "Punctuation habits (em-dash, parentheses, exclamation), formatting quirks, greeting/signoff patterns",`,
     `  "forbidden_words": ["delve", "testament", "pivotal", "furthermore", "tapestry", "and any words this author would never use"],`,
-    `  "prompt_instruction": "A concise, actionable 2-4 sentence directive instructing an AI exactly how to rewrite text in this author's voice."`,
+    `  "prompt_instruction": "A concise, actionable 2-4 sentence directive in Chinese instructing an AI exactly how to rewrite text in this author's voice."`,
     `}`,
   ].join('\n')
 
@@ -196,12 +197,12 @@ export async function POST(request: NextRequest) {
   }
 
   if (!completionData) {
-    return NextResponse.json({ error: 'Failed to analyze writing style upstream' }, { status: 502 })
+    return NextResponse.json({ error: '上游风格分析失败' }, { status: 502 })
   }
   const rawContent: string | undefined = completionData.choices?.[0]?.message?.content?.trim()
 
   if (!rawContent) {
-    return NextResponse.json({ error: 'Empty response from analysis engine' }, { status: 502 })
+    return NextResponse.json({ error: '分析引擎返回为空' }, { status: 502 })
   }
 
   let styleDna: StyleDNA
@@ -210,23 +211,23 @@ export async function POST(request: NextRequest) {
     const cleaned = rawContent.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
     const parsed = JSON.parse(cleaned)
     styleDna = {
-      voice_name: String(parsed.voice_name || 'My Custom Voice'),
-      cadence: String(parsed.cadence || 'Natural and balanced'),
-      formality: String(parsed.formality || 'Conversational and clear'),
-      vocabulary_level: String(parsed.vocabulary_level || 'Everyday vocabulary'),
-      signature_habits: String(parsed.signature_habits || 'Direct phrasing'),
+      voice_name: String(parsed.voice_name || '我的专属声音'),
+      cadence: String(parsed.cadence || '自然均衡'),
+      formality: String(parsed.formality || '口语化、清晰'),
+      vocabulary_level: String(parsed.vocabulary_level || '日常词汇'),
+      signature_habits: String(parsed.signature_habits || '直接的表达'),
       forbidden_words: Array.isArray(parsed.forbidden_words)
         ? parsed.forbidden_words.map(String)
         : ['delve', 'testament', 'pivotal', 'furthermore'],
       prompt_instruction: String(
         parsed.prompt_instruction ||
-          'Rewrite naturally while preserving the user original voice and avoiding AI cliches.'
+          '用自然的方式改写，保留用户原声，避免 AI 陈词滥调。'
       ),
       analyzed_at: new Date().toISOString(),
     }
   } catch (err) {
     console.error('Failed to parse style DNA JSON:', rawContent, err)
-    return NextResponse.json({ error: 'Failed to parse style analysis result' }, { status: 500 })
+    return NextResponse.json({ error: '解析风格分析结果失败' }, { status: 500 })
   }
 
   // Save to profiles table
@@ -237,7 +238,7 @@ export async function POST(request: NextRequest) {
 
   if (updateError) {
     console.error('Failed to save style profile:', updateError)
-    return NextResponse.json({ error: 'Failed to save style profile' }, { status: 500 })
+    return NextResponse.json({ error: '保存声音档案失败' }, { status: 500 })
   }
 
   // Record training history when the style_profiles table exists (best-effort).
@@ -286,12 +287,12 @@ export async function DELETE(request: NextRequest) {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !serviceRoleKey) {
-    return NextResponse.json({ error: 'Server not configured' }, { status: 500 })
+    return NextResponse.json({ error: '服务器未配置' }, { status: 500 })
   }
 
   const authHeader = request.headers.get('authorization')
   if (!authHeader) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: '未登录' }, { status: 401 })
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
@@ -302,7 +303,7 @@ export async function DELETE(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: '未登录' }, { status: 401 })
   }
 
   const { error } = await supabase
@@ -311,7 +312,7 @@ export async function DELETE(request: NextRequest) {
     .eq('id', user.id)
 
   if (error) {
-    return NextResponse.json({ error: 'Failed to reset style profile' }, { status: 500 })
+    return NextResponse.json({ error: '重置声音档案失败' }, { status: 500 })
   }
 
   return NextResponse.json({ success: true })

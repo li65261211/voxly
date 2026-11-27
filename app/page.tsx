@@ -16,8 +16,7 @@ export default function Home() {
         voxly
       </h1>
       <p style={{ fontSize: 18, color: '#8a8f98', maxWidth: 520, margin: 0 }}>
-        Your voice, not AI&apos;s voice. An AI text rewriter that keeps your
-        writing style intact.
+        你的声音，不是 AI 的声音。改写文字的 AI 工具，保留你自己的写作风格。
       </p>
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -33,7 +32,7 @@ export default function Home() {
             fontWeight: 500,
           }}
         >
-          Try it free
+          免费试用
         </a>
         <a
           href="/api/health"
@@ -47,12 +46,12 @@ export default function Home() {
             fontSize: 15,
           }}
         >
-          API Status
+          接口状态
         </a>
       </div>
 
       <p style={{ fontSize: 13, color: '#62666d', margin: 0 }}>
-        Free trial · No sign-up needed · No install
+        免费试用 · 无需注册 · 无需安装
       </p>
 
       <footer style={{ marginTop: 12 }}>
@@ -60,7 +59,7 @@ export default function Home() {
           href="/privacy"
           style={{ fontSize: 12, color: '#62666d', textDecoration: 'none' }}
         >
-          Privacy Policy
+          隐私政策
         </a>
       </footer>
     </main>

@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react'
 import { getSupabase, isSupabaseConfigured, type Rewrite, type StyleDNA } from '@/lib/supabase'
 
 const TONE_LABEL: Record<string, string> = {
-  my_voice: '✨ My Voice',
-  professional: 'Professional',
-  casual: 'Casual',
-  academic: 'Academic',
-  persuasive: 'Persuasive',
-  concise: 'Concise',
+  my_voice: '✨ 我的声音',
+  professional: '专业',
+  casual: '口语',
+  academic: '学术',
+  persuasive: '说服',
+  concise: '简洁',
 }
 
 // Must match the limit enforced by app/api/rewrite/route.ts.
@@ -28,14 +28,14 @@ export default function Dashboard() {
   // Style Learning state
   const [isTraining, setIsTraining] = useState(false)
   const [samples, setSamples] = useState<string[]>([
-    'Hey team! Quick update on the rollout: we squashed the latency bug on the edge workers this morning. Looking solid for our Friday demo, but let me know if anyone notices unexpected timeouts.',
-    'I really appreciate you digging into this. My main concern is not the upfront engineering cost, but whether our users will actually find this intuitive without three tutorial steps.',
+    '大家好，快速同步一下上线进展：今天早上我们已经修复了边缘节点的延迟问题，周五演示应该没问题，如果谁发现超时异常随时跟我说。',
+    '很感谢你深挖这个问题。我主要担心的不是前期开发成本，而是用户能不能不用看三遍教程就直观上手。',
   ])
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [styleMsg, setStyleMsg] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
 
   // Live Playground for My Voice
-  const [testInput, setTestInput] = useState('i think this feature is kinda broken and we should fix it soon or clients will be mad')
+  const [testInput, setTestInput] = useState('我觉得这个功能有点问题，最好尽快修一下，不然客户会不高兴')
   const [testOutput, setTestOutput] = useState<string | null>(null)
   const [isTesting, setIsTesting] = useState(false)
 
@@ -68,7 +68,7 @@ export default function Dashboard() {
         loadDailyUsage(session.user.id),
       ])
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load session')
+      setError(err instanceof Error ? err.message : '加载会话失败')
     } finally {
       setIsLoading(false)
     }
@@ -115,7 +115,7 @@ export default function Dashboard() {
     try {
       await getSupabase().auth.signInWithOAuth({ provider: 'google' })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed')
+      setError(err instanceof Error ? err.message : '登录失败')
     }
   }
 
@@ -127,7 +127,7 @@ export default function Dashboard() {
     if (validSamples.length === 0 || totalChars < 50) {
       setStyleMsg({
         type: 'error',
-        text: 'Please provide at least 50 characters of personal writing so we can analyze your style.',
+        text: '请提供至少 50 个字符的个人写作内容，以便分析你的风格。',
       })
       return
     }
@@ -139,7 +139,7 @@ export default function Dashboard() {
       } = await getSupabase().auth.getSession()
 
       if (!session?.access_token) {
-        throw new Error('You must be signed in to analyze your style.')
+        throw new Error('请先登录才能分析风格。')
       }
 
       const res = await fetch('/api/style', {
@@ -152,15 +152,15 @@ export default function Dashboard() {
       })
 
       const json = await res.json()
-      if (!res.ok) throw new Error(json.error || 'Style analysis failed')
+      if (!res.ok) throw new Error(json.error || '风格分析失败')
 
       setStyleProfile(json.styleProfile)
       setIsTraining(false)
-      setStyleMsg({ type: 'success', text: '🎉 Style DNA successfully extracted & saved!' })
+      setStyleMsg({ type: 'success', text: '🎉 风格 DNA 提取成功，已保存！' })
     } catch (err) {
       setStyleMsg({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Failed to analyze style',
+        text: err instanceof Error ? err.message : '分析风格失败',
       })
     } finally {
       setIsAnalyzing(false)
@@ -168,7 +168,7 @@ export default function Dashboard() {
   }
 
   async function handleResetStyle() {
-    if (!confirm('Are you sure you want to reset your personal voice profile?')) return
+    if (!confirm('确定要重置你的个人声音档案吗？')) return
     try {
       const {
         data: { session },
@@ -182,9 +182,9 @@ export default function Dashboard() {
       })
 
       setStyleProfile(null)
-      setStyleMsg({ type: 'success', text: 'Voice profile reset.' })
+      setStyleMsg({ type: 'success', text: '声音档案已重置。' })
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Reset failed')
+      alert(err instanceof Error ? err.message : '重置失败')
     }
   }
 
@@ -197,7 +197,7 @@ export default function Dashboard() {
         data: { session },
       } = await getSupabase().auth.getSession()
 
-      if (!session?.access_token) throw new Error('Not signed in')
+      if (!session?.access_token) throw new Error('未登录')
 
       const res = await fetch('/api/rewrite', {
         method: 'POST',
@@ -209,10 +209,10 @@ export default function Dashboard() {
       })
 
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Rewrite failed')
+      if (!res.ok) throw new Error(data.error || '改写失败')
       setTestOutput(data.result)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Test rewrite failed')
+      alert(err instanceof Error ? err.message : '测试改写失败')
     } finally {
       setIsTesting(false)
     }
@@ -221,7 +221,7 @@ export default function Dashboard() {
   if (isLoading) {
     return (
       <Shell>
-        <p style={muted}>Loading…</p>
+        <p style={muted}>加载中…</p>
       </Shell>
     )
   }
@@ -229,11 +229,11 @@ export default function Dashboard() {
   if (!configured) {
     return (
       <Shell>
-        <h1 style={h1}>Supabase isn&apos;t configured</h1>
+        <h1 style={h1}>Supabase 尚未配置</h1>
         <p style={muted}>
-          Set <code style={code}>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-          <code style={code}>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{' '}
-          <code style={code}>.env.local</code>, then restart the dev server.
+          请在 <code style={code}>.env.local</code> 里设置{' '}
+          <code style={code}>NEXT_PUBLIC_SUPABASE_URL</code> 和{' '}
+          <code style={code}>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>，然后重启开发服务器。
         </p>
       </Shell>
     )
@@ -242,10 +242,10 @@ export default function Dashboard() {
   if (!email) {
     return (
       <Shell>
-        <h1 style={h1}>Welcome to Voxly</h1>
-        <p style={muted}>Sign in to see your rewrites and credits.</p>
+        <h1 style={h1}>欢迎来到 Voxly</h1>
+        <p style={muted}>登录后查看你的改写记录和点数。</p>
         <button style={primaryBtn} onClick={signIn}>
-          Sign in with Google
+          使用 Google 登录
         </button>
         {error && <p style={errorText}>{error}</p>}
       </Shell>
@@ -266,15 +266,15 @@ export default function Dashboard() {
       >
         <div>
           <h1 style={{ ...h1, margin: 0, fontSize: 26, letterSpacing: '-0.5px' }}>
-            Voxly Dashboard
+            Voxly 控制台
           </h1>
           <p style={{ ...muted, fontSize: 13, marginTop: 4 }}>
             {email} ·{' '}
             {isPro ? (
-              <span style={{ color: '#828fff', fontWeight: 600 }}>Pro Member</span>
+              <span style={{ color: '#828fff', fontWeight: 600 }}>Pro 会员</span>
             ) : (
               <span>
-                {Math.max(0, DAILY_FREE_LIMIT - dailyUsed)}/{DAILY_FREE_LIMIT} daily free left · {credits} credits banked
+                今日免费剩余 {Math.max(0, DAILY_FREE_LIMIT - dailyUsed)}/{DAILY_FREE_LIMIT} 次 · 已存 {credits} 点数
               </span>
             )}
           </p>
@@ -286,10 +286,10 @@ export default function Dashboard() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div>
             <h2 style={{ ...h2, fontSize: 20, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-              ✨ Style Learning — My Voice
+              ✨ 风格学习 — 我的声音
             </h2>
             <p style={{ ...muted, fontSize: 13, marginTop: 4 }}>
-              Train Voxly to write in your authentic voice instead of generic AI prose.
+              训练 Voxly 用你真实的声音写作，而不是千篇一律的 AI 腔调。
             </p>
           </div>
           {styleProfile && !isTraining && (
@@ -298,13 +298,13 @@ export default function Dashboard() {
                 style={{ ...secondaryBtn, fontSize: 12, padding: '6px 12px' }}
                 onClick={() => setIsTraining(true)}
               >
-                Re-train Voice
+                重新训练
               </button>
               <button
                 style={{ ...secondaryBtn, fontSize: 12, padding: '6px 12px', color: '#ff7676' }}
                 onClick={handleResetStyle}
               >
-                Reset
+                重置
               </button>
             </div>
           )}
@@ -330,35 +330,35 @@ export default function Dashboard() {
           <div style={{ ...card, borderColor: 'rgba(94,106,210,0.35)', background: 'linear-gradient(180deg, #15161c 0%, #101114 100%)' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
               <span style={{ fontSize: 16, fontWeight: 600, color: '#f7f8f8' }}>
-                🏷️ Persona: <span style={{ color: '#828fff' }}>{styleProfile.voice_name}</span>
+                🏷️ 角色：<span style={{ color: '#828fff' }}>{styleProfile.voice_name}</span>
               </span>
               <span style={{ fontSize: 11, color: '#62666d' }}>
-                Analyzed {new Date(styleProfile.analyzed_at).toLocaleDateString()}
+                分析于 {new Date(styleProfile.analyzed_at).toLocaleDateString('zh-CN')}
               </span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 20 }}>
               <div style={dnaChip}>
-                <div style={dnaLabel}>Cadence & Flow</div>
+                <div style={dnaLabel}>节奏与行文</div>
                 <div style={dnaValue}>{styleProfile.cadence}</div>
               </div>
               <div style={dnaChip}>
-                <div style={dnaLabel}>Formality & Tone</div>
+                <div style={dnaLabel}>正式程度与语气</div>
                 <div style={dnaValue}>{styleProfile.formality}</div>
               </div>
               <div style={dnaChip}>
-                <div style={dnaLabel}>Vocabulary Level</div>
+                <div style={dnaLabel}>词汇水平</div>
                 <div style={dnaValue}>{styleProfile.vocabulary_level}</div>
               </div>
               <div style={dnaChip}>
-                <div style={dnaLabel}>Signature Quirks & Habits</div>
+                <div style={dnaLabel}>标志性习惯</div>
                 <div style={dnaValue}>{styleProfile.signature_habits}</div>
               </div>
             </div>
 
             {styleProfile.forbidden_words?.length > 0 && (
               <div style={{ marginBottom: 20 }}>
-                <div style={cardLabel}>Strictly Suppressed AI Cliches</div>
+                <div style={cardLabel}>严格禁用的 AI 陈词滥调</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                   {styleProfile.forbidden_words.map((w) => (
                     <span
@@ -381,13 +381,13 @@ export default function Dashboard() {
 
             {/* Live My Voice Test */}
             <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 16 }}>
-              <div style={cardLabel}>Live Test: Rewrite with My Voice</div>
+              <div style={cardLabel}>实时测试：用我的声音改写</div>
               <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
                 <input
                   type="text"
                   value={testInput}
                   onChange={(e) => setTestInput(e.target.value)}
-                  placeholder="Type or paste any draft sentence to test your voice..."
+                  placeholder="输入或粘贴一句草稿，测试你的声音…"
                   style={textInput}
                 />
                 <button
@@ -395,7 +395,7 @@ export default function Dashboard() {
                   disabled={isTesting}
                   onClick={handleTestRewrite}
                 >
-                  {isTesting ? 'Rewriting…' : 'Test Rewrite'}
+                  {isTesting ? '改写中…' : '测试改写'}
                 </button>
               </div>
 
@@ -410,7 +410,7 @@ export default function Dashboard() {
                   }}
                 >
                   <div style={{ fontSize: 11, color: '#828fff', fontWeight: 600, marginBottom: 4 }}>
-                    Rewritten in your voice:
+                    用你的声音改写后：
                   </div>
                   <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#f7f8f8' }}>
                     {testOutput}
@@ -422,23 +422,23 @@ export default function Dashboard() {
         ) : (
           <div style={{ ...card, borderColor: 'rgba(94,106,210,0.3)' }}>
             <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 600 }}>
-              {styleProfile ? 'Update your Writing Samples' : 'Teach Voxly how you write'}
+              {styleProfile ? '更新你的写作样本' : '教 Voxly 学习你的写法'}
             </h3>
             <p style={{ ...muted, fontSize: 13, marginBottom: 18 }}>
-              Paste 2-3 short writing samples (past emails, Slack messages, LinkedIn posts, or notes). Our linguistic model will reverse-engineer your unique cadence, vocabulary, and quirks.
+              粘贴 2-3 段简短的写作样本（过去的邮件、微信消息、朋友圈帖子或笔记）。语言模型会反向推导出你独特的节奏、词汇和习惯。
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {samples.map((sample, idx) => (
                 <div key={idx}>
                   <div style={{ ...cardLabel, display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Writing Sample #{idx + 1}</span>
+                    <span>写作样本 #{idx + 1}</span>
                     {samples.length > 1 && (
                       <button
                         style={{ background: 'none', border: 'none', color: '#8a8f98', cursor: 'pointer', fontSize: 11 }}
                         onClick={() => setSamples(samples.filter((_, i) => i !== idx))}
                       >
-                        Remove
+                        删除
                       </button>
                     )}
                   </div>
@@ -453,10 +453,10 @@ export default function Dashboard() {
                     }}
                     placeholder={
                       idx === 0
-                        ? 'e.g., A work email or message showing your typical communication tone...'
+                        ? '例如：能体现你平时沟通语气的工作邮件或消息…'
                         : idx === 1
-                        ? 'e.g., A social media post, reflection, or note you wrote...'
-                        : 'e.g., Another writing snippet...'
+                        ? '例如：你写过的朋友圈、感想或笔记…'
+                        : '例如：另一段你写的文字…'
                     }
                   />
                 </div>
@@ -467,7 +467,7 @@ export default function Dashboard() {
                   style={{ ...secondaryBtn, width: 'fit-content', fontSize: 12, padding: '6px 12px' }}
                   onClick={() => setSamples([...samples, ''])}
                 >
-                  + Add another sample
+                  + 添加一段样本
                 </button>
               )}
 
@@ -477,14 +477,14 @@ export default function Dashboard() {
                   disabled={isAnalyzing}
                   onClick={handleAnalyzeStyle}
                 >
-                  {isAnalyzing ? 'Extracting Style DNA…' : '✨ Extract & Save My Voice'}
+                  {isAnalyzing ? '正在提取风格 DNA…' : '✨ 提取并保存我的声音'}
                 </button>
                 {styleProfile && (
                   <button
                     style={{ ...secondaryBtn, marginTop: 0 }}
                     onClick={() => setIsTraining(false)}
                   >
-                    Cancel
+                    取消
                   </button>
                 )}
               </div>
@@ -495,14 +495,14 @@ export default function Dashboard() {
 
       {/* Recent rewrites */}
       <section style={{ marginBottom: 48 }}>
-        <h2 style={{ ...h2, fontSize: 20 }}>Recent rewrites</h2>
+        <h2 style={{ ...h2, fontSize: 20 }}>最近的改写</h2>
         {rewrites.length === 0 ? (
           <p style={muted}>
-            Nothing here yet.{' '}
+            这里还是空的。{' '}
             <a href="/tool" style={{ color: '#a3adff' }}>
-              Use the tool
+              去工具页
             </a>{' '}
-            to rewrite your first text.
+            改写你的第一段文字。
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -510,7 +510,7 @@ export default function Dashboard() {
               <article key={rewrite.id} style={card}>
                 <div style={cardMeta}>
                   {TONE_LABEL[rewrite.tone] ?? rewrite.tone} ·{' '}
-                  {new Date(rewrite.created_at).toLocaleDateString()}
+                  {new Date(rewrite.created_at).toLocaleDateString('zh-CN')}
                 </div>
                 <div
                   style={{
@@ -520,11 +520,11 @@ export default function Dashboard() {
                   }}
                 >
                   <div>
-                    <div style={cardLabel}>Original</div>
+                    <div style={cardLabel}>原文</div>
                     <p style={{ ...body, color: '#d0d6e0' }}>{rewrite.original_text}</p>
                   </div>
                   <div>
-                    <div style={cardLabel}>Rewritten</div>
+                    <div style={cardLabel}>改写结果</div>
                     <p style={body}>{rewrite.rewritten_text}</p>
                   </div>
                 </div>
@@ -536,18 +536,18 @@ export default function Dashboard() {
 
       {!isPro && (
         <section>
-          <h2 style={{ ...h2, fontSize: 20 }}>Upgrade to Pro</h2>
+          <h2 style={{ ...h2, fontSize: 20 }}>升级到 Pro</h2>
           <div style={{ ...card, maxWidth: 420, borderColor: 'rgba(94,106,210,0.3)' }}>
             <div style={{ fontSize: 32, fontWeight: 600, marginBottom: 16 }}>
-              $19 <span style={{ fontSize: 16, color: '#8a8f98' }}>one-time</span>
+              $19 <span style={{ fontSize: 16, color: '#8a8f98' }}>一次性付费</span>
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', ...body }}>
               {[
-                'Unlimited rewrites',
-                'Style Learning — teach Voxly your voice',
-                'Rewrite history & favorites',
-                'Keyboard shortcuts',
-                'Priority support',
+                '无限次改写',
+                '风格学习——教 Voxly 学你的声音',
+                '改写历史与收藏',
+                '键盘快捷键',
+                '优先支持',
               ].map((feature) => (
                 <li key={feature} style={{ padding: '6px 0', color: '#d0d6e0' }}>
                   <span style={{ color: '#5e6ad2', marginRight: 10 }}>✓</span>
@@ -556,10 +556,10 @@ export default function Dashboard() {
               ))}
             </ul>
             <button style={{ ...primaryBtn, width: '100%', marginTop: 0 }}>
-              Upgrade Now
+              立即升级
             </button>
             <p style={{ ...muted, fontSize: 12, marginTop: 12, marginBottom: 0 }}>
-              Stripe checkout lands in Phase 2.
+              Stripe 支付将在第二阶段上线。
             </p>
           </div>
         </section>
