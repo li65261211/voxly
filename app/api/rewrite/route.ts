@@ -430,6 +430,7 @@ function buildSystemPrompt(tone: Tone, styleDna?: StyleDNA | null): string {
       `2. Do NOT over-polish into lifeless corporate PR speak. Keep the author's natural rhythm and human touch.`,
       `3. Preserve the core meaning, intent, and facts with 100% accuracy.`,
       `4. Output ONLY the rewritten text, with no preamble, quotes, or conversational explanations.`,
+      `5. Write the rewrite in the SAME language as the original text (e.g. Chinese input → Chinese output). Never translate the text into another language.`,
     ].join('\n')
   }
 
@@ -445,5 +446,6 @@ function buildSystemPrompt(tone: Tone, styleDna?: StyleDNA | null): string {
     '1. NEVER change the factual meaning of the original text',
     '2. Keep the response under 200 words',
     '3. Return ONLY the rewritten text, with no preamble, explanation, or quotes',
+    '4. Write the rewrite in the SAME language as the original text (e.g. Chinese input → Chinese output). Never translate it into another language',
   ].join('\n')
 }
