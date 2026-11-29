@@ -62,12 +62,66 @@
       padding-top: 12px;
       border-top: 1px solid rgba(255,255,255,0.05);
     }
+    .clip-label {
+      font-size: 11px;
+      color: #62666d;
+      margin: 0 0 4px;
+    }
+    .clip-preview {
+      font-size: 12px;
+      color: #d0d6e0;
+      line-height: 1.5;
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      word-break: break-word;
+    }
+    .paste-status {
+      font-size: 12px;
+      color: #828fff;
+      margin: 0 0 8px;
+      min-height: 15px;
+    }
+    .clip-item {
+      font-size: 12px;
+      color: #d0d6e0;
+      line-height: 1.5;
+      margin: 0 0 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      word-break: break-word;
+    }
+    .clip-item span { color: #5e6ad2; font-weight: 600; margin-right: 4px; }
+    #clips-list { margin-bottom: 10px; }
   </style>
 </head>
 <body>
   <div class="brand">vox<span>ly</span></div>
   <p class="status" id="status">正在查询剩余额度…</p>
   <p class="usage" id="usage"></p>
+
+  <div id="clip-section" hidden>
+    <p class="clip-label">已复制的内容</p>
+    <p class="clip-preview" id="clip-preview"></p>
+    <button class="primary" id="paste-clip">粘贴到当前页光标处</button>
+    <p class="paste-status" id="paste-status"></p>
+  </div>
+  <div id="clips-section" hidden>
+    <p class="clip-label" id="clips-count"></p>
+    <div id="clips-list"></div>
+    <button class="primary" id="paste-all">全部粘贴到当前页光标处</button>
+    <button id="clear-clips">清空已收集的内容</button>
+    <p class="paste-status" id="paste-all-status"></p>
+  </div>
+  <p class="hint" id="no-clip-hint" hidden>
+    还没有复制过内容：先在别的页面选文字、改写、点复制（或点 ✏️ 旁的 ➕），
+    再切到写东西的页面，从这里粘贴到光标处。想攒几段一起粘，选文字后点
+    气泡上的 📋，或在改写结果里点「📋 收集」。
+  </p>
 
   <button class="primary" id="open-tool">打开 Voxly 工具页</button>
 
